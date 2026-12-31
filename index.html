@@ -54,14 +54,15 @@ summary{padding:10px 12px;border:1px solid var(--edge);border-radius:14px;backgr
 #wh{display:flex;gap:6px;padding:6px;border-radius:22px;background:var(--glass);border:1px solid var(--edge);margin-bottom:6px}#wh button{flex:1;font-size:20px;border:0;background:none}#wh button.on{background:#fff;box-shadow:0 4px 12px #2f7df640}#wh button:disabled{opacity:.35}
 .pil{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.pil label{margin:0;position:relative}.pil input{position:absolute;opacity:0;width:1px;height:1px}.pil span{display:block;padding:8px 14px;border-radius:14px;border:1px solid var(--edge);background:var(--glass);transition:transform .45s cubic-bezier(.3,2.4,.4,1)}.pil input:checked+span{background:#2f7df6;color:#fff}.pil input:focus-visible+span{outline:2px solid var(--hi)}.pil label:active span{transform:scale(.88)}
 #mb{scrollbar-width:none}#mb::-webkit-scrollbar{display:none}.g .row+.row{margin-top:12px}
-</style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script></head><body>
+#love{position:fixed;right:16px;bottom:calc(98px + env(safe-area-inset-bottom,0px));z-index:4;width:60px;height:60px;border-radius:50%;font-size:28px;padding:0;background:linear-gradient(160deg,#ffd3ea,#8fc0ff);box-shadow:inset 0 2px 3px #fff,0 10px 22px #2f7df655;animation:beat 2.4s ease-in-out infinite}@keyframes beat{10%{transform:scale(1.12)}20%{transform:scale(1)}}
+</style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#68a6ff"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"></head><body>
 <main>
 <h1>Hai, <span id="nm">Rahen</span>!</h1><p class="hello">Semoga harimu hangat ✨</p>
 <div class="row"><select id="m" class="f" aria-label="Bulan"></select><select id="who" class="f" aria-label="Yang mengisi"><option value="0" aria-label="Rahen">💙</option><option value="1" aria-label="Auvie">🩷</option></select></div>
 <div id="wh"><button type="button" data-wh="0" aria-label="Rahen">💙</button><button type="button" data-wh="1" aria-label="Auvie">🩷</button></div><div id="mb"></div><div id="v"></div><div id="o" role="dialog" aria-modal="true" hidden></div>
 <button id="in" class="go" hidden>Masuk pakai Google</button> <small id="st0" role="status">Lagi nyambung…</small>
 </main>
-<nav id="n"></nav>
+<button type="button" id="love" data-love aria-label="Kirim pesan sayang">💌</button><nav id="n"></nav>
 <script>
 const $=s=>document.querySelector(s),N=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],E=['😢','😕','😐','🙂','🥰'],C=['#5b9dff','#9cc8ff','#e4f1ff','#ffd0e3','#ff9cc4'],W=['Rahen','Auvie'];
 let D={mood:[],uang:[],goal:[]},tab='Home',m=0,u=0,pick=4;
@@ -88,7 +89,7 @@ if(!user){if(on)return location.reload();btn.hidden=false;return say('Masuk dulu
 const who=EMAIL.indexOf(user.email);if(who<0){auth.signOut();return say('Email ini belum terdaftar.')}
 on=true;btn.hidden=true;u=who;$('#who').value=who;$('#who').disabled=true;draw();DB=firebase.firestore();PV='private/'+user.uid+'/items';
 let left=new Set(['mood','uang','goal','budget','pv']);const got=k=>{left.delete(k);if(!left.size){ready=true;say('Tersambung ✓')}redraw()};
-DB.collection('game').onSnapshot(q=>{GM=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));GERR=false;if(tab=='Seru')redraw()},()=>{GERR=true;if(tab=='Seru')draw()});
+DB.collection('game').onSnapshot(q=>{GM=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));GERR=false;ping();if(tab=='Seru')redraw()},()=>{GERR=true;if(tab=='Seru')draw()});
 for(const k in SH)DB.collection(k).onSnapshot(q=>{SH[k]=q.docs.map(d=>clean(d.data(),d.id));got(k)},fail);
 DB.collection(PV).onSnapshot(q=>{PR=q.docs.map(d=>({...clean(d.data(),d.id),k:d.data().k,p:true}));got('pv')},fail)})}catch(e){fail()}}
 const x=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -122,7 +123,7 @@ const HR=['Min','Sen','Sel','Rab','Kam','Jum','Sab'],hr=d=>HR[new Date(2027,m,d)
 function syncDate(){const f=$('#uang');if(!f)return;const v=+f.elements.d.value;$('#dl').textContent='📅 '+hr(v)+', '+v+' '+N[m];f.querySelectorAll('[data-dt]').forEach(b=>b.classList.toggle('on',+b.dataset.dt==v))}
 function decorate(){const w=$('#who');document.querySelectorAll('#wh button').forEach((b,k)=>{b.classList.toggle('on',k==u);b.disabled=w.disabled&&k!=u});syncDate();
 document.querySelectorAll('#mb button').forEach((b,k)=>b.classList.toggle('on',k==m));const f=$('#uang');if(!f||!ED)return;f.parentElement.querySelector('h2').textContent='Ubah transaksi';f.querySelector('.go').textContent='Simpan perubahan';f.insertAdjacentHTML('beforeend',' <button type="button" data-cancel>Batal</button>')}
-function draw(){setTimeout(decorate);$('#nm').textContent=W[u];$('#v').innerHTML=view();$('#n').innerHTML=[['Home','<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>'],['Mood','<svg viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4 4 0 018-2 4 4 0 018 2c0 6-8 11-8 11z"/></svg>'],0,['Uang','<svg viewBox="0 0 24 24"><path d="M3 6h18v13H3zM3 10h18"/></svg>'],['Goals','<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 109 9M12 8a4 4 0 104 4M12 12l8-8"/></svg>'],['Seru','<svg viewBox="0 0 24 24"><path d="M12 3l2.5 6 6.5.5-5 4 1.5 6.5-5.5-3.5L6.5 20 8 13.500l-5-4 6.5-.5z"/></svg>']].map(t=>t?`<button data-tab="${t[0]}" class="${t[0]==tab?'on':''}">${t[1]}<br>${t[0]}</button>`:'<button class="plus" data-add aria-label="Isi mood">+</button>').join('')}
+function draw(){setTimeout(decorate);$('#nm').textContent=W[u];$('#v').innerHTML=view();$('#n').innerHTML=[['Home','<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>'],['Mood','<svg viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4 4 0 018-2 4 4 0 018 2c0 6-8 11-8 11z"/></svg>'],['Uang','<svg viewBox="0 0 24 24"><path d="M3 6h18v13H3zM3 10h18"/></svg>'],['Goals','<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 109 9M12 8a4 4 0 104 4M12 12l8-8"/></svg>'],['Seru','<svg viewBox="0 0 24 24"><path d="M12 3l2.5 6 6.5.5-5 4 1.5 6.5-5.5-3.5L6.5 20 8 13.500l-5-4 6.5-.5z"/></svg>']].map(t=>t?`<button data-tab="${t[0]}" class="${t[0]==tab?'on':''}">${t[1]}<br>${t[0]}</button>`:'<button class="plus" data-add aria-label="Isi mood">+</button>').join('')}
 $('#m').innerHTML=N.map((n,k)=>`<option value="${k}">${n} 2027</option>`).join('');
 $('#m').onchange=e=>{ED=null;m=+e.target.value;draw()};$('#who').value=u;$('#who').onchange=e=>{u=+e.target.value;try{localStorage.setItem('who',u)}catch(q){}draw()};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -212,5 +213,14 @@ else if(d.draft)DRAFT=+d.draft;
 else if(d.ans){const v=+d.ans,doc=type=='tot'?{a:v}:{a:DRAFT,g:v},id=type+'-'+GI[type]+'-'+u;write(()=>DB.doc('game/'+id).set(doc));DRAFT=null;return}
 else return;draw()});
 $('#who').hidden=true;addEventListener('click',e=>{const b=e.target.closest('[data-wh]'),w=$('#who');if(b&&!w.disabled){w.value=b.dataset.wh;w.dispatchEvent(new Event('change'))}});
+const LV=['Aku kangen kamu 🥺','Telepon aku dong, pengen dengar suaramu 📞','Semangat ya, aku bangga sama kamu 💪','Jangan lupa makan, aku sayang kamu 🍚','Peluk jauh buat kamu 🤗','Capek boleh, tapi ingat aku ada di sini.','Jarak cuma angka, kamu tetap rumahku 🏠','Maaf ya kalau aku bikin kesel. Aku tetap milih kamu.','Sebelum tidur, ingat ada yang sayang kamu 🌙'];
+function box(h){$('#o').hidden=false;$('#o').innerHTML=`<div class="g">${h}<button type="button" data-close>Tutup</button></div>`}
+function ping(){const p=GM['ping-'+u];if(!p||!$('#o').hidden)return;let seen=0;try{seen=+localStorage.getItem('seen'+u)||0}catch(e){}if(p.t<=seen)return;
+try{localStorage.setItem('seen'+u,p.t)}catch(e){}if(navigator.vibrate)navigator.vibrate([120,60,120]);
+box(`<h2>💌 Dari ${W[1-u]}</h2><p class="q">${x(p.msg)}</p><button type="button" class="go" data-love>Balas</button> `)}
+addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if('love' in d)box(`<h2>Kirim ke ${W[1-u]}</h2>${LV.map((t,k)=>`<p><button type="button" data-send="${k}">${t}</button></p>`).join('')}<input id="own" maxlength="140" placeholder="Atau tulis sendiri"><button type="button" class="go" data-send="own">Kirim</button> `);
+else if(d.send){const msg=d.send=='own'?$('#own').value.trim():LV[d.send];if(!msg)return;b.disabled=true;write(()=>DB.doc('game/ping-'+(1-u)).set({msg,t:Date.now()})).then(ok=>box(ok?'<h2>Terkirim 💞</h2>':'<h2>Gagal terkirim. Cek internet dan login.</h2>'))}
+else if('close' in d)setTimeout(ping,400)});
 draw();start();
 </script></body></html>
