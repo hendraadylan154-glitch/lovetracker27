@@ -55,6 +55,9 @@ summary{padding:10px 12px;border:1px solid var(--edge);border-radius:14px;backgr
 .pil{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.pil label{margin:0;position:relative}.pil input{position:absolute;opacity:0;width:1px;height:1px}.pil span{display:block;padding:8px 14px;border-radius:14px;border:1px solid var(--edge);background:var(--glass);transition:transform .45s cubic-bezier(.3,2.4,.4,1)}.pil input:checked+span{background:#2f7df6;color:#fff}.pil input:focus-visible+span{outline:2px solid var(--hi)}.pil label:active span{transform:scale(.88)}
 #mb{scrollbar-width:none}#mb::-webkit-scrollbar{display:none}.g .row+.row{margin-top:12px}
 #love{position:fixed;right:16px;bottom:calc(98px + env(safe-area-inset-bottom,0px));z-index:4;width:60px;height:60px;border-radius:50%;font-size:28px;padding:0;background:linear-gradient(160deg,#ffd3ea,#8fc0ff);box-shadow:inset 0 2px 3px #fff,0 10px 22px #2f7df655;animation:beat 2.4s ease-in-out infinite}@keyframes beat{10%{transform:scale(1.12)}20%{transform:scale(1)}}
+.toast{position:fixed;z-index:30;left:16px;right:16px;max-width:420px;margin:auto;top:calc(14px + env(safe-area-inset-top,0px));padding:14px 16px;border-radius:22px;text-align:center;font-weight:700;color:var(--ink);background:linear-gradient(160deg,#fff,#ffe3f1);box-shadow:0 12px 28px #2f7df655;pointer-events:none;animation:pop .5s cubic-bezier(.3,2,.4,1)}@keyframes pop{from{transform:translateY(-40px) scale(.8);opacity:0}}
+.up{position:fixed;z-index:29;bottom:-30px;font-size:22px;pointer-events:none;animation:up 1.8s ease-in forwards;opacity:0}@keyframes up{10%{opacity:1}to{transform:translateY(-75vh) rotate(20deg);opacity:0}}
+[hidden]{display:none!important}#cl{max-height:42vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}.b{align-self:flex-start;max-width:82%;padding:9px 13px;border-radius:18px 18px 18px 5px;background:#fff;overflow-wrap:anywhere}.b.me{align-self:flex-end;border-radius:18px 18px 5px 18px;background:#2f7df6;color:#fff}.b small{display:block;font-size:10px;text-align:right}.sys{align-self:center;margin:0;font-size:12px;opacity:.7}.stk{display:block;font-size:46px;animation:beat 2.4s infinite}.sc{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px;scrollbar-width:none}.sc button{flex:none}.peak{text-align:center;line-height:1.5;margin:0}button.toast.tap{pointer-events:auto;font:inherit;font-weight:700}
 </style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#68a6ff"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"></head><body>
 <main>
 <h1>Hai, <span id="nm">Rahen</span>!</h1><p class="hello">Semoga harimu hangat ✨</p>
@@ -89,7 +92,7 @@ if(!user){if(on)return location.reload();btn.hidden=false;return say('Masuk dulu
 const who=EMAIL.indexOf(user.email);if(who<0){auth.signOut();return say('Email ini belum terdaftar.')}
 on=true;btn.hidden=true;u=who;$('#who').value=who;$('#who').disabled=true;draw();DB=firebase.firestore();PV='private/'+user.uid+'/items';
 let left=new Set(['mood','uang','goal','budget','pv']);const got=k=>{left.delete(k);if(!left.size){ready=true;say('Tersambung ✓')}redraw()};
-DB.collection('game').onSnapshot(q=>{GM=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));GERR=false;ping();if(tab=='Seru')redraw()},()=>{GERR=true;if(tab=='Seru')draw()});
+DB.collection('game').onSnapshot(q=>{GM=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));GERR=false;ping();if(tab=='Pesan')redraw()},()=>{GERR=true;if(tab=='Pesan')draw()});
 for(const k in SH)DB.collection(k).onSnapshot(q=>{SH[k]=q.docs.map(d=>clean(d.data(),d.id));got(k)},fail);
 DB.collection(PV).onSnapshot(q=>{PR=q.docs.map(d=>({...clean(d.data(),d.id),k:d.data().k,p:true}));got('pv')},fail)})}catch(e){fail()}}
 const x=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -103,7 +106,7 @@ const money=s=>`Masuk ${rp(s.i)}<br>Keluar ${rp(s.o)}<br><b>Sisa ${rp(s.s)}</b>`
 const goal=g=>`<div class="row"><b class="f">${g.p?'🔒 ':''}${x(g.name)}</b>${del('goal',g)}</div><progress max="100" value="${g.pr}"></progress><div class="row"><small class="f">${g.pr}%, target ${N[g.m]}</small><button data-up="${g.id}">+10%</button></div>`;
 function chart(){const v=N.map((n,k)=>sum(D.uang.filter(a=>!a.p&&a.m==k)).o),top=Math.max(1,...v);return card('Pengeluaran per bulan',`<div class="bars">${v.map((n,k)=>`<div title="${N[k]} ${rp(n)}"><i style="height:${n/top*90}px"></i>${N[k][0]}</div>`).join('')}</div>`)}
 function view(){
-if(tab=='Seru')return seru();
+if(tab=='Pesan')return seru();
 const mm=D.mood.filter(a=>a.m==m),um=D.uang.filter(a=>a.m==m&&see(a)),gs=D.goal.filter(see);
 const av=gs.length?Math.round(gs.reduce((t,g)=>t+g.pr,0)/gs.length):0;
 if(tab=='Home')return card('Progress goals',`<div class="big">${av}%</div><progress max="100" value="${av}"></progress>`)+card('Mood terakhir',W.map((w,k)=>{const l=mm.filter(a=>a.u==k).sort((a,b)=>b.d-a.d)[0];return`<p>${w}: ${l?E[l.s]+' '+l.d+' '+N[m]:'belum check-in'}</p>`}).join(''))
@@ -121,22 +124,22 @@ return card('Goal baru',`<form id="goal"><input name="name" placeholder="Nama go
 let ED=null;
 const HR=['Min','Sen','Sel','Rab','Kam','Jum','Sab'],hr=d=>HR[new Date(2027,m,d).getDay()];
 function syncDate(){const f=$('#uang');if(!f)return;const v=+f.elements.d.value;$('#dl').textContent='📅 '+hr(v)+', '+v+' '+N[m];f.querySelectorAll('[data-dt]').forEach(b=>b.classList.toggle('on',+b.dataset.dt==v))}
-function decorate(){const w=$('#who');document.querySelectorAll('#wh button').forEach((b,k)=>{b.classList.toggle('on',k==u);b.disabled=w.disabled&&k!=u});syncDate();
+function decorate(){$('#mb').hidden=$('#love').hidden=tab=='Pesan';const w=$('#who');document.querySelectorAll('#wh button').forEach((b,k)=>{b.classList.toggle('on',k==u);b.disabled=w.disabled&&k!=u});syncDate();
 document.querySelectorAll('#mb button').forEach((b,k)=>b.classList.toggle('on',k==m));const f=$('#uang');if(!f||!ED)return;f.parentElement.querySelector('h2').textContent='Ubah transaksi';f.querySelector('.go').textContent='Simpan perubahan';f.insertAdjacentHTML('beforeend',' <button type="button" data-cancel>Batal</button>')}
-function draw(){setTimeout(decorate);$('#nm').textContent=W[u];$('#v').innerHTML=view();$('#n').innerHTML=[['Home','<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>'],['Mood','<svg viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4 4 0 018-2 4 4 0 018 2c0 6-8 11-8 11z"/></svg>'],['Uang','<svg viewBox="0 0 24 24"><path d="M3 6h18v13H3zM3 10h18"/></svg>'],['Goals','<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 109 9M12 8a4 4 0 104 4M12 12l8-8"/></svg>'],['Seru','<svg viewBox="0 0 24 24"><path d="M12 3l2.5 6 6.5.5-5 4 1.5 6.5-5.5-3.5L6.5 20 8 13.500l-5-4 6.5-.5z"/></svg>']].map(t=>t?`<button data-tab="${t[0]}" class="${t[0]==tab?'on':''}">${t[1]}<br>${t[0]}</button>`:'<button class="plus" data-add aria-label="Isi mood">+</button>').join('')}
+function draw(){setTimeout(decorate);$('#nm').textContent=W[u];$('#v').innerHTML=view();$('#n').innerHTML=[['Home','<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>'],['Mood','<svg viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4 4 0 018-2 4 4 0 018 2c0 6-8 11-8 11z"/></svg>'],['Uang','<svg viewBox="0 0 24 24"><path d="M3 6h18v13H3zM3 10h18"/></svg>'],['Goals','<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 109 9M12 8a4 4 0 104 4M12 12l8-8"/></svg>'],['Pesan','<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>']].map(t=>t?`<button data-tab="${t[0]}" class="${t[0]==tab?'on':''}">${t[1]}<br>${t[0]}</button>`:'<button class="plus" data-add aria-label="Isi mood">+</button>').join('')}
 $('#m').innerHTML=N.map((n,k)=>`<option value="${k}">${n} 2027</option>`).join('');
 $('#m').onchange=e=>{ED=null;m=+e.target.value;draw()};$('#who').value=u;$('#who').onchange=e=>{u=+e.target.value;try{localStorage.setItem('who',u)}catch(q){}draw()};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if(d.tab){ED=null;tab=d.tab;draw()}
 else if(d.pick){pick=+d.pick;document.querySelectorAll('[data-pick]').forEach(q=>q.className=q.dataset.pick==pick?'on':'')}
 else if(d.del){const[k,i]=d.del.split(':'),a=D[k].find(a=>a.id==i);if(a&&confirm('Hapus data ini?'))write(()=>ref(k,i,a.p).delete())}
-else if(d.up){const g=D.goal.find(a=>a.id==d.up);if(g)write(()=>ref('goal',g.id,g.p).update({pr:Math.min(100,g.pr+10)}))}});
-document.addEventListener('submit',e=>{e.preventDefault();const form=e.target,k=form.id,f=Object.fromEntries(new FormData(form)),p=!!f.p;
+else if(d.up){const g=D.goal.find(a=>a.id==d.up);if(g)write(()=>ref('goal',g.id,g.p).update({pr:Math.min(100,g.pr+10)})).then(ok=>ok&&love('naik'))}});
+document.addEventListener('submit',e=>{e.preventDefault();const form=e.target,k=form.id;if(k=='cf')return;const f=Object.fromEntries(new FormData(form)),p=!!f.p;
 const item=k=='uang'?{u,m,d:+f.d,t:f.t,n:+f.n,c:f.c}:{u,m,name:f.name,pr:0};
 const old=k=='uang'&&ED&&D.uang.find(a=>a.id==ED);
-if(old){const np=old.u==u&&p,it={...item,u:old.u},id=old.id;write(async()=>{await ref(k,id,np).set(np?{...it,k}:it);if(np!=old.p)await ref(k,id,old.p).delete()});if(ready){ED=null;draw()}return}
-if(ready)form.reset();write(()=>ref(k,uid(),p).set(p?{...item,k}:item))});
-document.addEventListener('change',e=>{const c=e.target.dataset.c;if(c)write(()=>DB.doc('budget/'+m+'-'+c).set({m,c,n:num(e.target.value)}))});
+if(old){const np=old.u==u&&p,it={...item,u:old.u},id=old.id;write(async()=>{await ref(k,id,np).set(np?{...it,k}:it);if(np!=old.p)await ref(k,id,old.p).delete()}).then(ok=>ok&&love('ubah'));if(ready){ED=null;draw()}return}
+if(ready)form.reset();write(()=>ref(k,uid(),p).set(p?{...item,k}:item)).then(ok=>ok&&(love(k),p||act(k)))});
+document.addEventListener('change',e=>{const c=e.target.dataset.c;if(c)write(()=>DB.doc('budget/'+m+'-'+c).set({m,c,n:num(e.target.value)})).then(ok=>ok&&love('budget'))});
 const M=['Senang','Sedih','Marah','Kecewa','Cemas','Capek'],MC=['#ff8fbd','#5b9dff','#ff6b6b','#8fa6c4','#ffb347','#4cc9c0'];
 const Q=['Hari berat bukan berarti kita gagal. Peluk dulu, bahas pelan-pelan.','Nggak apa-apa belum baik-baik aja. Kamu nggak harus kuat sendirian.','Hari biasa juga berharga kalau dijalani bareng. Coba tanya dia, "udah makan belum?"','Simpan rasa senang hari ini. Bilang makasih ke dia, sekecil apa pun alasannya.','Bahagia kayak gini layak dirayakan. Ceritain ke dia bagian favorit kamu hari ini.'];
 let S;
@@ -156,7 +159,7 @@ else if(d.day){const a=D.mood.find(a=>a.u==u&&a.m==m&&a.d==d.day);S={step:0,d:+d
 else if(d.emo){S.s=+d.emo;S.step=1;sheet()}
 else if(d.step=='2'){S.step=2;sheet()}
 else if(d.step=='3'){const story=$('#st').value,p=$('#pv').checked,id=u+'-'+m+'-'+S.d,base={u,m,d:S.d};S.story=story;S.p=p;b.disabled=true;
-write(async()=>{if(p)await DB.doc(PV+'/j'+id).set({...base,k:'story',story});await DB.doc('mood/'+id).set({...base,s:S.s,pc:S.pc,p,story:p?'':story});if(!p)await DB.doc(PV+'/j'+id).delete()}).then(ok=>{if(ok){S.step=3;sheet()}else{b.disabled=false;b.textContent='Gagal, coba lagi'}})}
+write(async()=>{if(p)await DB.doc(PV+'/j'+id).set({...base,k:'story',story});await DB.doc('mood/'+id).set({...base,s:S.s,pc:S.pc,p,story:p?'':story});if(!p)await DB.doc(PV+'/j'+id).delete()}).then(ok=>{if(ok){S.step=3;sheet();love('mood');act('mood')}else{b.disabled=false;b.textContent='Gagal, coba lagi'}})}
 else if('close' in d)$('#o').hidden=true});
 {const t=new Date();if(t.getFullYear()==2027){m=t.getMonth();$('#m').value=m}}addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if(d.edit){const a=D.uang.find(a=>a.id==d.edit);if(!a)return;ED=a.id;draw();const f=$('#uang');for(const n of ['t','n','c','d'])f.elements[n].value=a[n]||1;f.elements.p.checked=a.p;syncDate();f.scrollIntoView({block:'center'})}
@@ -190,7 +193,7 @@ TQ['Masa Depan']+='|'+`Kamu pengen bangun jam berapa di rumah nanti?|Siapa yang 
 TQ['Romantis']+='|'+`Bagian mana dari suaraku yang kamu suka?|Momen apa yang bikin kamu pengen peluk aku?|Sifatku yang bikin kamu jatuh hati?|Apa yang kamu kangenin dari cara aku ngobrol?|Kalau aku kirim satu lagu sekarang, berharap lagu apa?|Ucapan selamat pagi favorit versi kamu?|Ucapan sebelum tidur yang kamu suka?|Kebiasaan kecil kita yang paling manis?|Kapan aku terlihat paling menarik buat kamu?|Apa yang bikin kamu merasa spesial?|Perhatian kecil apa yang paling kena?|Kalau kirim surat, kalimat pembukanya apa?|Bunga atau cokelat, atau yang lain?|Tempat kencan paling romantis menurut kamu?|Piknik impian kita isinya apa?|Makan malam spesial versi kamu?|Film romantis yang mirip kita?|Kalau kita jadi lagu, genrenya apa?|Warna yang menggambarkan kita?|Aroma yang ngingetin kamu sama aku?|Kalau bisa teleport 1 jam, kita ngapain?|Foto aku yang paling bikin kamu senyum?|Nama panggilan baru yang mau kamu coba?|Hal yang pengen kamu lakuin sambil gandengan?|Sandaran favorit: bahu atau pangkuan?|Kamu lebih suka dipeluk dari depan atau belakang?|Apa yang pengen kamu bisikin ke aku?|Momen hujan ideal bareng aku gimana?|Jalan sore bareng enaknya ke mana?|Kalau kita dansa, lagunya apa?|Sleep call ideal menurut kamu?|Apa yang bikin video call kita terasa dekat?|Kejutan LDR apa yang bikin kamu meleleh?|Barang apa yang pengen kita punya kembaran?|Janji manis apa yang pengen kamu dengar?|Kapan kamu merasa beruntung punya aku?|Apa yang kamu ceritain ke orang soal aku?|Kebiasaanku yang diam-diam kamu tiru?|Kata-kata dariku yang masih kamu ingat?|Apa yang bikin cemburu kamu jadi lucu?|Cara paling ampuh bikin kamu nggak ngambek?|Cara kamu pengen dibujuk?|Kalau aku lagi sedih, kamu bakal ngapain?|Masakan apa yang pengen kamu buatin buat aku?|Kalau antar jemput, mau mampir ke mana dulu?|Momen kecil yang pengen diulang tiap minggu?|Apa arti kehadiranku buat harimu?|Kapan terakhir aku bikin kamu salting?|Kalimat apa dariku yang bikin kamu salting?|Gombalan terbaik kamu sekarang?|Kalau aku bunga, bunga apa?|Kalau aku minuman, minuman apa?|Kalau aku musim, musim apa?|Apa yang kamu suka dari mataku?|Apa yang kamu suka dari senyumku?|Hal tentang aku yang cuma kamu yang tahu?|Rasa sayang kamu hari ini dari 1 sampai 10?|Apa yang bisa bikin angkanya naik?|Doa kecil kamu buat aku?|Hal yang bikin kamu pengen cepat ketemu?|Pelukan pertama setelah LDR bakal selama apa?|Apa yang mau kamu bawa pas ketemu nanti?|Oleh-oleh apa yang pengen kamu kasih?|Kalau bikin album kita, judulnya apa?|Bab favorit di cerita kita yang mana?|Bab berikutnya pengen judulnya apa?|Momen kamu merasa kita satu tim?|Cara kecil apa biar aku merasa disayang hari ini?|Apa yang pengen kamu terima hari ini dariku?|Sapaan apa yang bikin moodmu langsung naik?|Kalau sehari penuh bareng, urutannya gimana?|Kencan tanpa uang versi kamu?|Kencan online yang mau dicoba?|Langit seperti apa yang pengen kita lihat bareng?|Apa yang bikin kamu rindu tanpa alasan?|Kalau aku nyanyi buat kamu, mau lagu apa?|Hal romantis yang menurut kamu lebay tapi suka?|Cara kamu bilang sayang tanpa kata sayang?|Satu pesan buat aku yang lagi capek?|Apa yang membuat kita terasa seperti rumah?`;
 for(const k in TQ)TQ[k]=[...new Set(TQ[k].split('|'))].slice(0,100).join('|');
 TQ['Nostalgia']+='|Cerita masa kecil apa yang belum pernah kamu ceritain ke aku?';
-let ST='Obrolan',KT='Ringan',QT='',TDT='',GI={tot:0,tbk:0},GM={},GERR=false,DRAFT=null;
+let ST='Chat',KT='Ringan',QT='',TDT='',GI={tot:0,tbk:0},GM={},GERR=false,DRAFT=null;
 const rnd=(a,last)=>{let q;do q=a[Math.random()*a.length|0];while(q==last&&a.length>1);return q};
 const chips=(a,cur,at)=>`<div class="row">${a.map(t=>`<button type="button" data-${at}="${t}" class="${t==cur?'on':''}">${t}</button>`).join('')}</div>`;
 function game(type){const L=type=='tot'?TOT:TBK,i=GI[type],parts=L[i].split('|'),ttl=type=='tot'?'Pilih mana?':parts[0],o=type=='tot'?parts:parts.slice(1),me=GM[type+'-'+i+'-'+u],other=GM[type+'-'+i+'-'+(1-u)];
@@ -201,26 +204,58 @@ else if(!other)body=`<p>Jawaban kamu kesimpen. Nunggu ${W[1-u]} jawab ⏳</p>`;
 else body=`<p>Kamu: <b>${o[me.a]}</b><br>${W[1-u]}: <b>${o[other.a]}</b></p>`+(type=='tot'?`<p>${me.a==other.a?'Kompak! 💞':'Beda selera, bahas yuk 👀'}</p>`:`<p>Tebakan kamu ${me.g==other.a?'benar ✅':'salah ❌'}<br>Tebakan ${W[1-u]} ${other.g==me.a?'benar ✅':'salah ❌'}</p>`);
 let score='';if(type=='tbk'){const s=k=>L.filter((_,n)=>{const a=GM['tbk-'+n+'-'+k],b=GM['tbk-'+n+'-'+(1-k)];return a&&b&&a.g==b.a}).length;score=`<p><small>Skor: Rahen ${s(0)}, Auvie ${s(1)}</small></p>`}
 return `<h2>${ttl} <small>${i+1}/${L.length}</small></h2>${body}${score}<div class="row"><button type="button" data-nav="-1">‹ Sebelumnya</button><button type="button" data-nav="1">Berikutnya ›</button></div>`}
-function seru(){let b;
-if(ST=='Obrolan')b=card('Topik obrolan',chips(Object.keys(TQ),KT,'kt')+`<p class="q">${QT||'Tap Kocok buat mulai 🎲'}</p><button type="button" class="go" data-shake>Kocok</button>`);
-else if(ST=='Truth or Dare')b=card('Truth or Dare LDR',`<p class="q">${TDT||'Pilih salah satu 👇'}</p><div class="row"><button type="button" class="go" data-td="Truth">Truth</button><button type="button" class="go" data-td="Dare">Dare</button></div>`);
-else b=`<section class="g">${GERR?'<p>Game ini belum aktif. Update Rules Firebase dulu.</p>':game(ST=='This or That'?'tot':'tbk')}</section>`;
-return chips(['Obrolan','Tebak Jawabanku','This or That','Truth or Dare'],ST,'st')+'<p></p>'+b}
 addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,type=ST=='This or That'?'tot':'tbk';
 if(d.st){ST=d.st;DRAFT=null}else if(d.kt){KT=d.kt;QT=''}else if('shake' in d)QT=rnd(TQ[KT].split('|'),QT);else if(d.td)TDT=rnd(TD[d.td],TDT);
 else if(d.nav){const n=(type=='tot'?TOT:TBK).length;GI[type]=(GI[type]+ +d.nav+n)%n;DRAFT=null}
 else if(d.draft)DRAFT=+d.draft;
-else if(d.ans){const v=+d.ans,doc=type=='tot'?{a:v}:{a:DRAFT,g:v},id=type+'-'+GI[type]+'-'+u;write(()=>DB.doc('game/'+id).set(doc));DRAFT=null;return}
+else if(d.ans){const v=+d.ans,doc=type=='tot'?{a:v}:{a:DRAFT,g:v},id=type+'-'+GI[type]+'-'+u;write(()=>DB.doc('game/'+id).set(doc)).then(ok=>ok&&love('game'));DRAFT=null;return}
 else return;draw()});
 $('#who').hidden=true;addEventListener('click',e=>{const b=e.target.closest('[data-wh]'),w=$('#who');if(b&&!w.disabled){w.value=b.dataset.wh;w.dispatchEvent(new Event('change'))}});
-const LV=['Aku kangen kamu 🥺','Telepon aku dong, pengen dengar suaramu 📞','Semangat ya, aku bangga sama kamu 💪','Jangan lupa makan, aku sayang kamu 🍚','Peluk jauh buat kamu 🤗','Capek boleh, tapi ingat aku ada di sini.','Jarak cuma angka, kamu tetap rumahku 🏠','Maaf ya kalau aku bikin kesel. Aku tetap milih kamu.','Sebelum tidur, ingat ada yang sayang kamu 🌙'];
-function box(h){$('#o').hidden=false;$('#o').innerHTML=`<div class="g">${h}<button type="button" data-close>Tutup</button></div>`}
-function ping(){const p=GM['ping-'+u];if(!p||!$('#o').hidden)return;let seen=0;try{seen=+localStorage.getItem('seen'+u)||0}catch(e){}if(p.t<=seen)return;
-try{localStorage.setItem('seen'+u,p.t)}catch(e){}if(navigator.vibrate)navigator.vibrate([120,60,120]);
-box(`<h2>💌 Dari ${W[1-u]}</h2><p class="q">${x(p.msg)}</p><button type="button" class="go" data-love>Balas</button> `)}
-addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-if('love' in d)box(`<h2>Kirim ke ${W[1-u]}</h2>${LV.map((t,k)=>`<p><button type="button" data-send="${k}">${t}</button></p>`).join('')}<input id="own" maxlength="140" placeholder="Atau tulis sendiri"><button type="button" class="go" data-send="own">Kirim</button> `);
-else if(d.send){const msg=d.send=='own'?$('#own').value.trim():LV[d.send];if(!msg)return;b.disabled=true;write(()=>DB.doc('game/ping-'+(1-u)).set({msg,t:Date.now()})).then(ok=>box(ok?'<h2>Terkirim 💞</h2>':'<h2>Gagal terkirim. Cek internet dan login.</h2>'))}
-else if('close' in d)setTimeout(ping,400)});
+const LV=['Aku kangen kamu 🥺','Telepon aku dong 📞','Semangat ya, aku bangga sama kamu 💪','Jangan lupa makan 🍚','Peluk jauh buat kamu 🤗'];
+const SK=[['🥺👉👈','kangen'],['🫂','peluk sini'],['😤💢','ngambek nih'],['🥰','sayang kamu'],['🍜','udah makan?'],['😴🌙','selamat bobo'],['💪✨','semangat!'],['🙏🥹','maaf ya']];
+const ACT={mood:'baru isi mood 💗',uang:'baru catat keuangan 💙',goal:'baru nambah goal 🎯'};
+const post=o=>{const t=Date.now();return write(()=>DB.doc('game/c-'+t+'-'+u).set({u,t,...o}))};
+const act=k=>{if(ACT[k])post({a:k})};
+const msgs=()=>Object.keys(GM).filter(k=>k.startsWith('c-')).map(k=>GM[k]).sort((a,b)=>a.t-b.t);
+const txt=q=>q.a?ACT[q.a]||'':SK[q.s]?SK[q.s].join(' '):String(q.msg||'');
+function chat(){const l=msgs().slice(-60).map(q=>q.a?`<p class="sys">${W[q.u?1:0]} ${ACT[q.a]||''}</p>`:`<div class="b ${q.u==u?'me':''}">${SK[q.s]?`<span class="stk">${SK[q.s][0]}</span>${SK[q.s][1]}`:x(q.msg||'')}<small>${new Date(+q.t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}</small></div>`).join('');
+setTimeout(()=>{const c=$('#cl');if(c)c.scrollTop=c.scrollHeight;seen()});
+return `<div class="row"><button type="button" data-st="Obrolan">💬 Mau Ngobrol?</button><button type="button" data-st="Main">🎮 Mau Main?</button></div><section class="g"><div id="cl">${l||'<p>Belum ada pesan. Sapa duluan 💌</p>'}</div><div class="sc">${SK.map((k,i)=>`<button type="button" data-sk="${i}" aria-label="${k[1]}">${k[0]}</button>`).join('')}</div><div class="sc">${LV.map((t,i)=>`<button type="button" data-lv="${i}">${t}</button>`).join('')}</div><form id="cf" class="row"><input name="chat" class="f" maxlength="500" placeholder="Tulis pesan" autocomplete="off"><button class="go">Kirim</button></form></section>`}
+function seru(){const back=`<div class="row"><button type="button" data-st="${['Obrolan','Main'].includes(ST)?'Chat':'Main'}">‹ Kembali</button></div><p></p>`;
+if(ST=='Chat')return chat();
+if(ST=='Main')return back+card('Mau main apa?',['Naik ke Puncak','Tebak Jawabanku','This or That','Truth or Dare'].map(g=>`<p><button type="button" data-st="${g}">${g}</button></p>`).join(''));
+if(ST=='Obrolan')return back+card('Topik obrolan',chips(Object.keys(TQ),KT,'kt')+`<p class="q">${QT||'Tap Kocok buat mulai 🎲'}</p><div class="row"><button type="button" class="go" data-shake>Kocok</button>${QT?'<button type="button" data-toc>Kirim ke chat</button>':''}</div>`);
+if(ST=='Truth or Dare')return back+card('Truth or Dare LDR',`<p class="q">${TDT||'Pilih salah satu 👇'}</p><div class="row"><button type="button" class="go" data-td="Truth">Truth</button><button type="button" class="go" data-td="Dare">Dare</button></div>`);
+if(GERR)return back+card('Game','<p>Belum aktif. Cek Rules Firebase.</p>');
+return back+(ST=='Naik ke Puncak'?peak():`<section class="g">${game(ST=='This or That'?'tot':'tbk')}</section>`)}
+const LVL={Santai:[6,5],Menantang:[10,4],Ekstrem:[14,3]},MV=['Lompat','Merunduk','Pegang','Geser kiri','Geser kanan','Diam'],BAN=/lompat|loncat|runduk|tunduk|jongkok|pegang|genggam|geser|kiri|kanan|diam/i;
+const OB=[['Ada jurang kecil di depan',0],['Akar pohon melintang setinggi lutut',0],['Burung besar terbang rendah',1],['Dahan berduri pas di atas kepala',1],['Angin kencang datang',2],['Tanjakan licin habis hujan',2],['Batu menggelinding dari sisi kanan',3],['Batu menggelinding dari sisi kiri',4],['Ular numpang lewat di depan kaki',5],['Kabut tebal, jalan nggak kelihatan',5]];
+const ob=()=>Math.random()*OB.length|0,save=s=>write(()=>DB.doc('game/pk').set(s));
+function peak(){const s=GM.pk,start=`<p>Satu jadi pengintai (lihat rintangan, kasih kode), satu jadi pemanjat (pilih gerakan). Gantian tiap langkah. Kode nggak boleh nyebut gerakannya!</p>${chips(Object.keys(LVL),'','lvl')}<p><small>Santai: kode bebas. Menantang: maks 20 huruf. Ekstrem: maks 6 huruf, salah = merosot.</small></p>`;
+if(!s||!LVL[s.lv])return card('Naik ke Puncak 🏔️',start);
+const [top,life]=LVL[s.lv],sc=s.step%2,trail=Array.from({length:top+1},(_,k)=>top-k).map(k=>k==s.h?'💙🪢🩷':k==top?'🚩':'·').join('<br>');
+let b;if(s.h>=top)b='<p class="q">Sampai puncak bareng! 🎉</p>'+start;else if(s.life<=0)b='<p class="q">Talinya putus. Coba lagi, pasti bisa 🤍</p>'+start;
+else if(!s.phase)b=u==sc?`<p><b>Rintangan:</b> ${OB[s.ob][0]}<br><b>Gerakan benar:</b> ${MV[OB[s.ob][1]]}</p><input name="clue" maxlength="${s.lv=='Ekstrem'?6:s.lv=='Menantang'?20:60}" placeholder="Kode buat ${W[1-u]}"><button type="button" class="go" data-clue>Kirim kode</button>`:`<p>Nunggu kode dari ${W[sc]} ⏳</p>`;
+else b=u!=sc?`<p>Kode dari ${W[sc]}:</p><p class="q">${x(s.clue)}</p>${chips(MV,'','mv')}`:`<p>Nunggu ${W[1-sc]} gerak ⏳</p>`;
+return card(`${s.lv}: ${s.h}/${top}, tali ${'❤️'.repeat(Math.max(0,s.life))}`,`<p class="peak">${trail}</p><p>${x(s.last||'')}</p>${b}<p><button type="button" data-reset>Ulang dari awal</button></p>`)}
+function seen(){const l=msgs();if(l.length&&tab=='Pesan'&&ST=='Chat')try{localStorage.setItem('seen'+u,l[l.length-1].t)}catch(e){}}
+let told=0;
+function ping(){const l=msgs().filter(q=>q.u!=u),q=l[l.length-1];let s=0;try{s=+localStorage.getItem('seen'+u)||0}catch(e){}
+if(!q||q.t<=s||q.t<=told)return;told=q.t;if(tab=='Pesan'&&ST=='Chat')return;
+const t=document.createElement('button');t.className='toast tap';t.dataset.love='';t.textContent=`💌 ${W[1-u]}: ${txt(q).slice(0,80)}`;document.body.append(t);setTimeout(()=>t.remove(),6000);if(navigator.vibrate)navigator.vibrate([120,60,120])}
+addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,s=GM.pk;
+if('love' in d){if(b.classList.contains('toast'))b.remove();tab='Pesan';ST='Chat';draw()}
+else if(d.sk)post({s:+d.sk});else if(d.lv)post({msg:LV[d.lv]});
+else if('toc' in d){post({msg:QT});ST='Chat';draw()}
+else if(d.lvl)save({lv:d.lvl,h:0,life:LVL[d.lvl][1],step:0,phase:0,clue:'',ob:ob(),last:''}).then(ok=>ok&&post({msg:'Ayo main Naik ke Puncak ('+d.lvl+') 🏔️'}));
+else if('clue' in d){const c=$('[name=clue]').value.trim();if(!c)return;if(BAN.test(c))return say('Kodenya nggak boleh nyebut gerakan 😝');save({...s,phase:1,clue:c}).then(ok=>ok&&post({msg:'Giliran kamu manjat 🧗'}))}
+else if(d.mv&&s&&s.phase){const ok=MV.indexOf(d.mv)==OB[s.ob][1];save({...s,h:ok?s.h+1:s.lv=='Ekstrem'?Math.max(0,s.h-2):s.h,life:ok?s.life:s.life-1,step:s.step+1,phase:0,clue:'',ob:ob(),last:ok?'Kompak! Naik satu 🎉':'Aduh, harusnya '+MV[OB[s.ob][1]]+' 😵'}).then(r=>{if(r&&ok)love('game')})}
+else if('reset' in d&&confirm('Ulang dari awal?'))write(()=>DB.doc('game/pk').delete())});
+addEventListener('submit',e=>{if(e.target.id!='cf')return;const i=e.target.elements.chat,v=i.value.trim();if(!v||!ready)return;i.value='';post({msg:v})});
+
+const LQ={mood:['Makasih udah jujur soal perasaanmu 💗','Makasih udah cerita hari ini 🤍'],uang:['Rapi banget! Makasih udah nyatet 💙','Sedikit-sedikit buat masa depan kita 🏡'],goal:['Mimpi baru buat kita, semangat! 🎯'],naik:['Selangkah lebih dekat. Bangga sama kita! 🚀'],budget:['Makasih udah jagain keuangan kita 🫶'],game:['Makasih udah main bareng 🥰'],ubah:['Udah dirapihin, makasih ya ✨']};
+function love(k){document.querySelectorAll('.toast').forEach(t=>t.remove());const l=LQ[k]||LQ.ubah,t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=l[Math.random()*l.length|0];document.body.append(t);setTimeout(()=>t.remove(),3200);
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+for(let i=0;i<14;i++){const h=document.createElement('span');h.className='up';h.textContent=i%2?'🩷':'💙';h.style.cssText=`left:${5+Math.random()*90}vw;animation-delay:${Math.random()*.5}s`;document.body.append(h);setTimeout(()=>h.remove(),2400)}}
 draw();start();
 </script></body></html>
