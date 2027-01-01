@@ -58,6 +58,7 @@ summary{padding:10px 12px;border:1px solid var(--edge);border-radius:14px;backgr
 .toast{position:fixed;z-index:30;left:16px;right:16px;max-width:420px;margin:auto;top:calc(14px + env(safe-area-inset-top,0px));padding:14px 16px;border-radius:22px;text-align:center;font-weight:700;color:var(--ink);background:linear-gradient(160deg,#fff,#ffe3f1);box-shadow:0 12px 28px #2f7df655;pointer-events:none;animation:pop .5s cubic-bezier(.3,2,.4,1)}@keyframes pop{from{transform:translateY(-40px) scale(.8);opacity:0}}
 .up{position:fixed;z-index:29;bottom:-30px;font-size:22px;pointer-events:none;animation:up 1.8s ease-in forwards;opacity:0}@keyframes up{10%{opacity:1}to{transform:translateY(-75vh) rotate(20deg);opacity:0}}
 [hidden]{display:none!important}#cl{max-height:42vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}.b{align-self:flex-start;max-width:82%;padding:9px 13px;border-radius:18px 18px 18px 5px;background:#fff;overflow-wrap:anywhere}.b.me{align-self:flex-end;border-radius:18px 18px 5px 18px;background:#2f7df6;color:#fff}.b small{display:block;font-size:10px;text-align:right}.sys{align-self:center;margin:0;font-size:12px;opacity:.7}.stk{display:block;font-size:46px;animation:beat 2.4s infinite}.sc{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px;scrollbar-width:none}.sc button{flex:none}.peak{text-align:center;line-height:1.5;margin:0}button.toast.tap{pointer-events:auto;font:inherit;font-weight:700}
+#cv,.pic{width:100%;aspect-ratio:1;background:#fff;border-radius:18px;touch-action:none;margin-bottom:8px;display:block}.pic{touch-action:auto}
 </style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#68a6ff"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"></head><body>
 <main>
 <h1>Hai, <span id="nm">Rahen</span>!</h1><p class="hello">Semoga harimu hangat ✨</p>
@@ -221,13 +222,35 @@ const txt=q=>q.a?ACT[q.a]||'':SK[q.s]?SK[q.s].join(' '):String(q.msg||'');
 function chat(){const l=msgs().slice(-60).map(q=>q.a?`<p class="sys">${W[q.u?1:0]} ${ACT[q.a]||''}</p>`:`<div class="b ${q.u==u?'me':''}">${SK[q.s]?`<span class="stk">${SK[q.s][0]}</span>${SK[q.s][1]}`:x(q.msg||'')}<small>${new Date(+q.t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}</small></div>`).join('');
 setTimeout(()=>{const c=$('#cl');if(c)c.scrollTop=c.scrollHeight;seen()});
 return `<div class="row"><button type="button" data-st="Obrolan">💬 Mau Ngobrol?</button><button type="button" data-st="Main">🎮 Mau Main?</button></div><section class="g"><div id="cl">${l||'<p>Belum ada pesan. Sapa duluan 💌</p>'}</div><div class="sc">${SK.map((k,i)=>`<button type="button" data-sk="${i}" aria-label="${k[1]}">${k[0]}</button>`).join('')}</div><div class="sc">${LV.map((t,i)=>`<button type="button" data-lv="${i}">${t}</button>`).join('')}</div><form id="cf" class="row"><input name="chat" class="f" maxlength="500" placeholder="Tulis pesan" autocomplete="off"><button class="go">Kirim</button></form></section>`}
+const KATA=['kucing','rumah','pizza','gajah','payung','sepeda','es krim','pesawat','ikan','bunga','matahari','kacamata','bakso','pohon','mobil','ayam','jam','sepatu','gitar','kue','kapal','bintang','topi','semangka','kupu-kupu','gunung','telepon','cincin','boneka','naga'];
+const CV=document.createElement('canvas');CV.width=CV.height=320;CV.id='cv';const CX=CV.getContext('2d');let pen='#17336b',word='',opts=null;
+const wipe=()=>{CX.fillStyle='#fff';CX.fillRect(0,0,320,320)};wipe();
+const pos=e=>{const r=CV.getBoundingClientRect();return[(e.clientX-r.left)*320/r.width,(e.clientY-r.top)*320/r.height]};
+const line=(a,b)=>{CX.strokeStyle=pen;CX.lineWidth=pen=='#fff'?26:5;CX.lineCap='round';CX.beginPath();CX.moveTo(...a);CX.lineTo(...b);CX.stroke()};
+let lp=null;CV.onpointerdown=e=>{CV.setPointerCapture(e.pointerId);lp=pos(e);line(lp,lp)};CV.onpointermove=e=>{if(!lp)return;const p=pos(e);line(lp,p);lp=p};CV.onpointerup=CV.onpointercancel=()=>lp=null;
+const three=()=>[...KATA].sort(()=>Math.random()-.5).slice(0,3);
+function gambar(){const s=GM.tg,score=`<p><small>Berhasil ditebak bareng: ${s&&+s.n||0}</small></p>`;
+const mine=!s||(s.done?s.by!=u:s.by==u&&!s.img);
+if(mine){if(!word){opts=opts||three();return card('Tebak Gambar 🎨',(s&&s.done?`<p>Jawaban tadi: <b>${x(s.word)}</b></p>`:'')+'<p>Giliran kamu gambar. Pilih kata:</p>'+chips(opts,'','word')+score)}
+setTimeout(()=>{const h=$('#cvh');if(h)h.append(CV)});
+return card('Gambar: '+word,`<div id="cvh"></div><div class="row"><button type="button" data-pen="#17336b">⚫</button><button type="button" data-pen="#e5484d">🔴</button><button type="button" data-pen="#2f7df6">🔵</button><button type="button" data-pen="#30a46c">🟢</button><button type="button" data-pen="#fff">Hapus</button><button type="button" data-wipe>Bersihkan</button></div><p><button type="button" class="go" data-kirim>Kirim ke ${W[1-u]}</button></p>`)}
+if(s.done)return card('Tebak Gambar 🎨',`<p>Jawabannya <b>${x(s.word)}</b>. Nunggu ${W[1-s.by]} gambar ⏳</p>`+score);
+const img=String(s.img).startsWith('data:image/png')?`<img class="pic" src="${x(s.img)}" alt="Gambar tebakan">`:'';
+if(s.by==u)return card('Tebak Gambar 🎨',img+`<p>Nunggu ${W[1-u]} nebak ⏳</p>`+score);
+return card('Ini gambar apa? 🤔',img+`<p>${s.word.length} huruf</p><input name="tebak" placeholder="Tebakan kamu" autocomplete="off"><div class="row"><button type="button" class="go" data-tebak>Tebak</button><button type="button" data-nyerah>Nyerah 🏳️</button></div>`+score)}
+addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,s=GM.tg;
+if(d.word){word=d.word;opts=null;wipe();pen='#17336b';draw()}
+else if(d.pen)pen=d.pen;else if('wipe' in d)wipe();
+else if('kirim' in d){write(()=>DB.doc('game/tg').set({by:u,word,img:CV.toDataURL('image/png'),done:false,n:s&&+s.n||0})).then(ok=>{if(ok){word='';draw();post({msg:'Tebak gambarku dong 🎨'})}})}
+else if('tebak' in d){const v=$('[name=tebak]').value.trim().toLowerCase();if(!v)return;if(v!=s.word)return say('Belum tepat, coba lagi 🤭');write(()=>DB.doc('game/tg').set({...s,done:true,img:'',n:(+s.n||0)+1})).then(ok=>{if(ok){love('game');post({msg:'Ketebak! Jawabannya '+s.word+' 🎉'})}})}
+else if('nyerah' in d)write(()=>DB.doc('game/tg').set({...s,done:true,img:''}))});
 function seru(){const back=`<div class="row"><button type="button" data-st="${['Obrolan','Main'].includes(ST)?'Chat':'Main'}">‹ Kembali</button></div><p></p>`;
 if(ST=='Chat')return chat();
-if(ST=='Main')return back+card('Mau main apa?',['Naik ke Puncak','Tebak Jawabanku','This or That','Truth or Dare'].map(g=>`<p><button type="button" data-st="${g}">${g}</button></p>`).join(''));
+if(ST=='Main')return back+card('Mau main apa?',['Tebak Gambar','Naik ke Puncak','Tebak Jawabanku','This or That','Truth or Dare'].map(g=>`<p><button type="button" data-st="${g}">${g}</button></p>`).join(''));
 if(ST=='Obrolan')return back+card('Topik obrolan',chips(Object.keys(TQ),KT,'kt')+`<p class="q">${QT||'Tap Kocok buat mulai 🎲'}</p><div class="row"><button type="button" class="go" data-shake>Kocok</button>${QT?'<button type="button" data-toc>Kirim ke chat</button>':''}</div>`);
 if(ST=='Truth or Dare')return back+card('Truth or Dare LDR',`<p class="q">${TDT||'Pilih salah satu 👇'}</p><div class="row"><button type="button" class="go" data-td="Truth">Truth</button><button type="button" class="go" data-td="Dare">Dare</button></div>`);
 if(GERR)return back+card('Game','<p>Belum aktif. Cek Rules Firebase.</p>');
-return back+(ST=='Naik ke Puncak'?peak():`<section class="g">${game(ST=='This or That'?'tot':'tbk')}</section>`)}
+return back+(ST=='Tebak Gambar'?gambar():ST=='Naik ke Puncak'?peak():`<section class="g">${game(ST=='This or That'?'tot':'tbk')}</section>`)}
 const LVL={Santai:[6,5],Menantang:[10,4],Ekstrem:[14,3]},MV=['Lompat','Merunduk','Pegang','Geser kiri','Geser kanan','Diam'],BAN=/lompat|loncat|runduk|tunduk|jongkok|pegang|genggam|geser|kiri|kanan|diam/i;
 const OB=[['Ada jurang kecil di depan',0],['Akar pohon melintang setinggi lutut',0],['Burung besar terbang rendah',1],['Dahan berduri pas di atas kepala',1],['Angin kencang datang',2],['Tanjakan licin habis hujan',2],['Batu menggelinding dari sisi kanan',3],['Batu menggelinding dari sisi kiri',4],['Ular numpang lewat di depan kaki',5],['Kabut tebal, jalan nggak kelihatan',5]];
 const ob=()=>Math.random()*OB.length|0,save=s=>write(()=>DB.doc('game/pk').set(s));
